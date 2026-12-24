@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>경주 카페 뽑기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  :root{
+    --bg:#faf2e7; --card:#ffffff; --ink:#2e2015; --muted:#8a7460;
+    --brown:#5f3d22; --brown-deep:#4a2e17; --caramel:#c98a3d; --caramel-ink:#3d2708;
+    --chip-bg:#ffffff; --chip-line:#e6d5bf; --tag-bg:#f6e8d3; --tag-ink:#7a5226;
+    --line:#eee0cc; --shadow:0 2px 10px rgba(95,61,34,.08);
+    --naver:#03c75a; --kakao:#fee500; --kakao-ink:#3c1e1e;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1c140d; --card:#2a2016; --ink:#f4e9d8; --muted:#b39a7d;
+      --brown:#d9a05b; --brown-deep:#e8b878; --caramel:#c98a3d; --caramel-ink:#2a1a05;
+      --chip-bg:#2a2016; --chip-line:#4a3826; --tag-bg:#3d2c1a; --tag-ink:#e8c48f;
+      --line:#3d2c1c; --shadow:0 2px 10px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",sans-serif;
+    padding-bottom:calc(132px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  main{max-width:560px; margin:0 auto; padding:16px 18px 8px}
+  .top{display:flex; align-items:flex-start; justify-content:space-between; gap:12px}
+  h1{font-size:25px; line-height:1.3; margin:0; font-weight:800; letter-spacing:-.02em}
+  .by{font-size:12.5px; color:var(--muted); white-space:nowrap; padding-top:6px}
+  .sub{margin:6px 0 0; font-size:14.5px; color:var(--muted)}
+  section{margin-top:18px}
+  .sec-label{font-size:16px; font-weight:800; margin:0 0 10px}
+  .group-label{font-size:13.5px; font-weight:700; color:var(--muted); margin:11px 0 7px}
+  .group-label:first-of-type{margin-top:0}
+  .chips{display:flex; flex-wrap:wrap; gap:7px}
+  .chip{
+    appearance:none; border:1.5px solid var(--chip-line); background:var(--chip-bg); color:var(--ink);
+    font:inherit; font-size:15px; font-weight:600; min-height:40px; padding:7px 13px;
+    border-radius:999px; cursor:pointer; transition:background .15s,color .15s,border-color .15s;
+  }
+  .chip:active{transform:scale(.97)}
+  .chip[aria-pressed="true"]{background:var(--brown); border-color:var(--brown); color:#fdf6ea}
+  @media (prefers-color-scheme: dark){
+    .chip[aria-pressed="true"]{color:#241505}
+  }
+  .chips.kind .chip[aria-pressed="true"]{background:var(--caramel); border-color:var(--caramel); color:var(--caramel-ink)}
+  .result{
+    margin-top:24px; background:var(--card); border-radius:20px; box-shadow:var(--shadow);
+    padding:22px 20px; min-height:196px; display:flex; flex-direction:column; justify-content:center;
+  }
+  .result.empty{border:2px dashed var(--chip-line); box-shadow:none; background:transparent; align-items:center; text-align:center}
+  .empty svg{opacity:.55}
+  .empty p{margin:12px 0 0; font-size:16px; color:var(--muted); font-weight:600; line-height:1.5}
+  .tags{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px}
+  .tag{font-size:13px; font-weight:700; background:var(--tag-bg); color:var(--tag-ink); padding:4px 10px; border-radius:999px}
+  .cafe-name{font-size:29px; font-weight:800; line-height:1.25; letter-spacing:-.02em; margin:0; word-break:keep-all}
+  .cafe-name.rolling{color:var(--muted)}
+  .row{display:flex; gap:10px; margin-top:13px; font-size:16px; line-height:1.5}
+  .row .k{flex:0 0 76px; font-weight:800; color:var(--brown); white-space:nowrap}
+  .row .v{word-break:keep-all}
+  .actions{display:flex; gap:8px; margin-top:20px}
+  .actions a,.actions button{
+    flex:1; min-height:48px; display:flex; align-items:center; justify-content:center;
+    font:inherit; font-size:15.5px; font-weight:800; border-radius:13px; border:none;
+    text-decoration:none; cursor:pointer; padding:8px 4px;
+  }
+  .btn-naver{background:var(--naver); color:#fff}
+  .btn-kakao{background:var(--kakao); color:var(--kakao-ink)}
+  .btn-share{background:var(--tag-bg); color:var(--tag-ink)}
+  .pop{animation:pop .35s ease}
+  @keyframes pop{0%{transform:scale(.97)}60%{transform:scale(1.015)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion: reduce){ .pop{animation:none} .chip:active{transform:none} }
+  footer{
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    padding:10px 18px calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .foot-inner{max-width:560px; margin:0 auto}
+  .count{margin:0 0 8px; text-align:center; font-size:14.5px; font-weight:700; color:var(--muted)}
+  .count b{color:var(--brown)}
+  #draw{
+    width:100%; min-height:60px; border:none; border-radius:17px; cursor:pointer;
+    background:var(--brown); color:#fdf6ea; font:inherit; font-size:21px; font-weight:800; letter-spacing:-.01em;
+    box-shadow:0 6px 18px rgba(95,61,34,.28);
+  }
+  @media (prefers-color-scheme: dark){ #draw{color:#241505} }
+  #draw:active{transform:scale(.985)}
+  #draw:disabled{background:var(--chip-line); color:var(--muted); box-shadow:none; cursor:default}
+  .toast{
+    position:fixed; left:50%; bottom:calc(150px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(8px); background:var(--ink); color:var(--bg);
+    font-size:14.5px; font-weight:700; padding:11px 18px; border-radius:999px;
+    opacity:0; pointer-events:none; transition:opacity .25s,transform .25s; z-index:20; white-space:nowrap;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>오늘 커피는<br />어디서 마실까요?</h1>
+    <span class="by">by 정원</span>
+  </div>
+  <p class="sub">동네와 종류를 고르고 뽑아보세요 · 경주 카페 63곳</p>
+
+  <section aria-label="동네 선택">
+    <p class="sec-label">동네</p>
+    <div class="chips" id="area-all"></div>
+    <p class="group-label">시내권</p>
+    <div class="chips" id="area-city"></div>
+    <p class="group-label">외곽</p>
+    <div class="chips" id="area-out"></div>
+  </section>
+
+  <section aria-label="종류 선택">
+    <p class="sec-label">종류</p>
+    <div class="chips kind" id="kind-chips"></div>
+  </section>
+
+  <div class="result empty" id="result" aria-live="polite">
+    <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="var(--brown)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+      <path d="M7 2v2M11 2v2M15 2v2"/>
+    </svg>
+    <p>아래 뽑기 버튼을 누르면<br />카페 한 곳을 골라드려요</p>
+  </div>
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <p class="count" id="count"></p>
+    <button id="draw" type="button">카페 뽑기</button>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var CAFES = [{"name": "아덴블랑제리 경주용황점", "kind": "베이커리카페", "menu": "소금빵·크로와상", "addr": "용황로8길 5 101호", "area": "용황", "zone": "시내권"}, {"name": "꼬모빵미", "kind": "베이커리카페", "menu": "크로와상·바게트", "addr": "용황로11길 15 102호", "area": "용황", "zone": "시내권"}, {"name": "툐이크샵", "kind": "디저트·케이크카페", "menu": "레포카툐(레몬소르베 아포카토)", "addr": "용황구획4길 34 1층 101호", "area": "용황", "zone": "시내권"}, {"name": "커피공방 원다방", "kind": "로스터리카페", "menu": "유림커피·핸드드립", "addr": "용담로92번길 53 동인빌 1층", "area": "황성", "zone": "시내권"}, {"name": "랑콩뜨레 황성점", "kind": "베이커리카페", "menu": "얼그레이프레첼·알프스몽블랑", "addr": "황성로27번길 10 신안상가 102호", "area": "황성", "zone": "시내권"}, {"name": "소디스 에스프레소바 황성점", "kind": "에스프레소바", "menu": "카페 테네로·살라토", "addr": "황성로28번길 15 1, 2층", "area": "황성", "zone": "시내권"}, {"name": "카페동천", "kind": "디저트카페", "menu": "인절미빙수·오리지널티라미수", "addr": "알천북로 193-15", "area": "동천", "zone": "시내권"}, {"name": "하베스트", "kind": "베이커리·디저트카페", "menu": "슈크림라떼·체리케이크", "addr": "윗동천중앙길 125", "area": "동천", "zone": "시내권"}, {"name": "소디스커피 경주 본점", "kind": "디저트카페", "menu": "너티크레마·스카치크림라떼", "addr": "현곡면 형산로 161", "area": "현곡", "zone": "시내권"}, {"name": "커피명가 보스케", "kind": "대형카페", "menu": "명가치노", "addr": "현곡면 용담로 477-57", "area": "현곡", "zone": "시내권"}, {"name": "흰별제빵소", "kind": "베이커리카페", "menu": "그랑마니에 몽블랑·마농바게트", "addr": "현곡면 용담로 323", "area": "현곡", "zone": "시내권"}, {"name": "브로피", "kind": "베이커리카페", "menu": "소금빵", "addr": "북문로77번길 2 1층", "area": "성건", "zone": "시내권"}, {"name": "슈만과 클라라", "kind": "핸드드립카페", "menu": "마스터 추천 핸드드립·아메리카노", "addr": "한빛길36번길 36-1", "area": "성건", "zone": "시내권"}, {"name": "카페 얀", "kind": "핸드드립·앤티크카페", "menu": "핸드드립 커피", "addr": "동대로 28 1,2층", "area": "성건", "zone": "시내권"}, {"name": "브런치카페 샌드닉", "kind": "브런치카페", "menu": "베이컨 버섯 갈레트·샥슈카", "addr": "다불로 187 2층", "area": "용강", "zone": "시내권"}, {"name": "스타벅스 경주용강DT점", "kind": "일반카페", "menu": "카페 아메리카노·돌체라떼", "addr": "산업로 4350", "area": "용강", "zone": "시내권"}, {"name": "어코어", "kind": "디저트·수제초콜릿카페", "menu": "기네스크림라떼·수제초콜릿", "addr": "광중1길 11", "area": "용강", "zone": "시내권"}, {"name": "인터폴커피", "kind": "대형카페", "menu": "인터폴라떼", "addr": "태종로 446-2", "area": "충효", "zone": "시내권"}, {"name": "열두달", "kind": "디저트카페", "menu": "판나코타·바스크치즈케익", "addr": "충효녹지길 114", "area": "충효", "zone": "시내권"}, {"name": "투핸즈커피", "kind": "일반·디저트카페", "menu": "투핸즈밀크티·마약크림치즈빵", "addr": "충효녹지길 142-5", "area": "충효", "zone": "시내권"}, {"name": "르씨엘", "kind": "디저트카페", "menu": "르씨엘라떼·아몬드크림모카", "addr": "흥무로 155", "area": "석장", "zone": "시내권"}, {"name": "까페시우", "kind": "일반카페", "menu": "레몬에이드", "addr": "석장1길 6", "area": "석장", "zone": "시내권"}, {"name": "오버랩", "kind": "로스터리·디저트카페", "menu": "피스타치오 아몬드 펌", "addr": "금성로247번길 8", "area": "시내", "zone": "시내권"}, {"name": "탁(TAK)", "kind": "베이커리·브런치카페", "menu": "카다멈 번, 아몬드 크루아상", "addr": "봉황로 37", "area": "시내", "zone": "시내권"}, {"name": "이재원과자공방", "kind": "디저트카페", "menu": "제철과일 케이크, 조각케이크", "addr": "봉황로 89", "area": "시내", "zone": "시내권"}, {"name": "로라커피", "kind": "일반카페·루프탑카페", "menu": "읍성슈페너, 잠봉뵈르 크루아상 샌드위치", "addr": "동문로 28, 2층", "area": "시내", "zone": "시내권"}, {"name": "청수당 경주", "kind": "한옥·디저트카페", "menu": "계란커피, 말차 크림 우유", "addr": "첨성로81번길 21-1", "area": "황리단길", "zone": "시내권"}, {"name": "스컹크웍스", "kind": "한옥·베이커리카페", "menu": "아메리카노, 화이트벨벳", "addr": "포석로 1058-3", "area": "황리단길", "zone": "시내권"}, {"name": "신라당 경주", "kind": "한옥·디저트카페", "menu": "수막새 티라미수, 도화 얼그레이 냉차", "addr": "사정로57번길 15", "area": "황리단길", "zone": "시내권"}, {"name": "델레테테", "kind": "디저트카페", "menu": "시즌 티라미수", "addr": "첨성로99번길 25-6", "area": "황리단길", "zone": "시내권"}, {"name": "미실카페", "kind": "한옥카페", "menu": "미실 아인슈페너", "addr": "사정로57번길 19", "area": "황리단길", "zone": "시내권"}, {"name": "비화커피", "kind": "한옥카페", "menu": "봉황대 라떼, 비화 크림라떼", "addr": "사정로50번길 6", "area": "황리단길", "zone": "시내권"}, {"name": "노워즈", "kind": "일반카페", "menu": "엑설런트 커피", "addr": "태종로 744, 2층", "area": "황리단길", "zone": "시내권"}, {"name": "아덴", "kind": "한옥·베이커리카페", "menu": "경주커피, 첨성대커피", "addr": "한국관광1번로 34", "area": "보문", "zone": "시내권"}, {"name": "엘로우", "kind": "디저트카페", "menu": "슬로우커피, 바나나 푸딩", "addr": "경감로 375-16", "area": "보문", "zone": "시내권"}, {"name": "야드", "kind": "브런치카페", "menu": "야드 잉글리쉬 플레이트, 딸기케이크", "addr": "천군2길 2", "area": "보문", "zone": "시내권"}, {"name": "커피명가 경주보문점", "kind": "일반·디저트카페", "menu": "수제 딸기케이크", "addr": "천군1길 7", "area": "보문", "zone": "시내권"}, {"name": "이상적", "kind": "일반·디저트카페", "menu": "이상적 라떼", "addr": "임해로 104", "area": "구황", "zone": "시내권"}, {"name": "오실라", "kind": "레트로·디저트카페", "menu": "주전자아아SET", "addr": "보문마을길 28-10", "area": "구황", "zone": "시내권"}, {"name": "카페 구황동", "kind": "일반카페", "menu": "아메리카노, 야채치아바타 샌드위치", "addr": "임해로128번길 4", "area": "구황", "zone": "시내권"}, {"name": "보우하사", "kind": "디저트카페", "menu": "핸드드립, 수제 오란다", "addr": "원효로169번길 10-1", "area": "황오", "zone": "시내권"}, {"name": "커피업", "kind": "일반·로스터리카페", "menu": "아인슈페너", "addr": "원효로163번길 46", "area": "황오", "zone": "시내권"}, {"name": "스펑크커피", "kind": "브런치·일반카페", "menu": "스펑크라떼", "addr": "임해로 127", "area": "황오", "zone": "시내권"}, {"name": "파라안 안강", "kind": "카페·디저트, 대형카페", "menu": "안강쌀카라멜크림라떼, 팥빙수", "addr": "안강읍 안강중앙로 32 1-2층", "area": "안강", "zone": "외곽"}, {"name": "루엘 12", "kind": "카페·건강디저트", "menu": "노밀가루·노설탕 건강 디저트", "addr": "안강읍 안강중앙로 243 1층", "area": "안강", "zone": "외곽"}, {"name": "어일리", "kind": "스페셜티·로스팅 카페", "menu": "브루잉 커피", "addr": "문무대왕면 감은로 191-3", "area": "양북", "zone": "외곽"}, {"name": "이스트앵글", "kind": "베이커리·오션뷰 카페", "menu": "해수염커피, 이스트모히토", "addr": "양남면 해변공원길 4", "area": "양남", "zone": "외곽"}, {"name": "소풍가다 경주양남본점", "kind": "카페·디저트, 창고형", "menu": "직접 로스팅 커피, 카이막", "addr": "양남면 다래길 15", "area": "양남", "zone": "외곽"}, {"name": "카페괘릉", "kind": "카페·디저트", "menu": "아메리카노", "addr": "외동읍 괘릉길 12", "area": "외동", "zone": "외곽"}, {"name": "러스틱커피", "kind": "카페·디저트", "menu": "시골 정원 요거트, 오트라떼", "addr": "외동읍 영지로 447-26 2층", "area": "외동", "zone": "외곽"}, {"name": "경주창고", "kind": "카페, 옛 쌀창고 개조", "menu": "카페라떼, 아인슈페너라떼", "addr": "천북면 용사길 5", "area": "천북", "zone": "외곽"}, {"name": "소리지571", "kind": "카페·디저트", "menu": "수제돈가스, 와플", "addr": "천북면 천북로 571", "area": "천북", "zone": "외곽"}, {"name": "단석가 찰보리빵 건천점 & CAFE BOAZ", "kind": "카페·디저트", "menu": "찰보리빵, 찰보리떡", "addr": "건천읍 단석로 1804", "area": "건천", "zone": "외곽"}, {"name": "카페 오이소", "kind": "카페·디저트", "menu": "O! 크림라테, 생딸기라테", "addr": "건천읍 내서로 1036", "area": "건천", "zone": "외곽"}, {"name": "유니정원", "kind": "한옥 카페·디저트", "menu": "문화재 화과자, 쌀 오란다, 정원 아이스티", "addr": "불국신택지4길 11", "area": "불리단길", "zone": "외곽"}, {"name": "디멘션커피로스터스&에스프레소바", "kind": "로스터리·에스프레소바", "menu": "북극성(코코넛 얼음 에스프레소), 디멘션", "addr": "불국신택지3길 13", "area": "불리단길", "zone": "외곽"}, {"name": "달작(달작월성)", "kind": "전통차·약선차 카페", "menu": "유자쌍화차", "addr": "내남면 용장2길 43 1층", "area": "내남", "zone": "외곽"}, {"name": "산내그로브", "kind": "카페·디저트, 정원카페", "menu": "말차크림라떼, 쑥팥크림라떼", "addr": "산내면 문복로 734-14", "area": "산내", "zone": "외곽"}, {"name": "비비카페", "kind": "카페·디저트", "menu": "비비라떼, 수제 대추차", "addr": "산내면 문복로 211", "area": "산내", "zone": "외곽"}, {"name": "카페369", "kind": "카페·디저트", "menu": "아메리카노, 바닐라라떼", "addr": "서면 갠버불길 7 1층", "area": "서면", "zone": "외곽"}, {"name": "카페 내서로378", "kind": "카페·디저트", "menu": "청귤히비스커스티, 땅콩카라멜크림라떼", "addr": "서면 내서로 378 가동 1층", "area": "서면", "zone": "외곽"}, {"name": "야생화일기", "kind": "카페·디저트, 정원카페", "menu": "오렌지선셋", "addr": "강동면 오금큰길 332-6", "area": "강동", "zone": "외곽"}, {"name": "하비비씨", "kind": "카페·디저트", "menu": "아메리카노, 피자", "addr": "강동면 강동로 139-10", "area": "강동", "zone": "외곽"}];
+
+var CITY = ["용황","황성","동천","현곡","성건","용강","충효","석장","시내","황리단길","보문","구황","황오"];
+var OUT  = ["안강","양북","양남","외동","천북","건천","불리단길","내남","산내","서면","강동"];
+var KINDS = ["전체","베이커리","디저트","한옥","브런치","커피 전문","대형","전통차","일반"];
+
+function kindTags(c){
+  var k = c.kind, tags = [];
+  if (k.indexOf("베이커리") > -1) tags.push("베이커리");
+  if (/디저트|케이크|초콜릿/.test(k)) tags.push("디저트");
+  if (k.indexOf("한옥") > -1) tags.push("한옥");
+  if (k.indexOf("브런치") > -1) tags.push("브런치");
+  if (/로스터리|로스팅|핸드드립|에스프레소|스페셜티/.test(k)) tags.push("커피 전문");
+  if (/대형|창고형/.test(k)) tags.push("대형");
+  if (/전통차|약선차/.test(k)) tags.push("전통차");
+  if (k.indexOf("일반") > -1 || tags.length === 0) tags.push("일반");
+  return tags;
+}
+CAFES.forEach(function(c){ c.tags = kindTags(c); });
+
+var selArea = "전체", selKind = "전체", lastPick = null, rolling = false;
+var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function pool(){
+  return CAFES.filter(function(c){
+    return (selArea === "전체" || c.area === selArea) &&
+           (selKind === "전체" || c.tags.indexOf(selKind) > -1);
+  });
+}
+
+function makeChip(label, group, onPick){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.textContent = label;
+  b.dataset.group = group; b.dataset.value = label;
+  b.setAttribute("aria-pressed", "false");
+  b.addEventListener("click", function(){ onPick(label); });
+  return b;
+}
+function refreshChips(){
+  document.querySelectorAll(".chip").forEach(function(b){
+    var on = (b.dataset.group === "area" && b.dataset.value === selArea) ||
+             (b.dataset.group === "kind" && b.dataset.value === selKind);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  var n = pool().length;
+  document.getElementById("count").innerHTML =
+    n > 0 ? "지금 조건에 맞는 카페 <b>" + n + "곳</b>" : "지금 조건에 맞는 카페가 없어요";
+  var draw = document.getElementById("draw");
+  draw.disabled = n === 0;
+  draw.textContent = n === 0 ? "조건을 바꿔보세요" : (lastPick ? "다시 뽑기" : "카페 뽑기");
+}
+
+var allBox = document.getElementById("area-all");
+allBox.appendChild(makeChip("경주 전체", "area", function(){ selArea = "전체"; refreshChips(); }));
+allBox.firstChild.dataset.value = "전체";
+CITY.forEach(function(a){
+  document.getElementById("area-city").appendChild(
+    makeChip(a, "area", function(v){ selArea = (selArea === v ? "전체" : v); refreshChips(); }));
+});
+OUT.forEach(function(a){
+  document.getElementById("area-out").appendChild(
+    makeChip(a, "area", function(v){ selArea = (selArea === v ? "전체" : v); refreshChips(); }));
+});
+KINDS.forEach(function(k){
+  document.getElementById("kind-chips").appendChild(
+    makeChip(k, "kind", function(v){ selKind = v; refreshChips(); }));
+});
+
+function esc(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function showCafe(c){
+  var q = encodeURIComponent("경주 " + c.name);
+  var box = document.getElementById("result");
+  box.className = "result pop";
+  box.innerHTML =
+    '<div class="tags"><span class="tag">' + esc(c.area) + '</span>' +
+    '<span class="tag">' + esc(c.kind) + '</span></div>' +
+    '<p class="cafe-name">' + esc(c.name) + '</p>' +
+    '<div class="row"><span class="k">대표 메뉴</span><span class="v">' + esc(c.menu) + '</span></div>' +
+    '<div class="row"><span class="k">주소</span><span class="v">경주시 ' + esc(c.addr) + '</span></div>' +
+    '<div class="actions">' +
+      '<a class="btn-naver" target="_blank" rel="noopener" href="https://map.naver.com/p/search/' + q + '">네이버 지도</a>' +
+      '<a class="btn-kakao" target="_blank" rel="noopener" href="https://map.kakao.com/?q=' + q + '">카카오맵</a>' +
+      '<button class="btn-share" type="button" id="share">공유하기</button>' +
+    '</div>';
+  document.getElementById("share").addEventListener("click", function(){ shareCafe(c); });
+  var r = box.getBoundingClientRect();
+  if (r.top < 0 || r.bottom > window.innerHeight - 140) {
+    window.scrollTo({top: r.top + window.scrollY - 14, behavior: reduced ? "auto" : "smooth"});
+  }
+}
+
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(function(){ t.classList.remove("show"); }, 2200);
+}
+function shareCafe(c){
+  var text = "경주 카페 뽑기에서 뽑은 카페예요\n" + c.name + " (" + c.area + " · " + c.kind + ")\n" +
+             "대표 메뉴: " + c.menu + "\n주소: 경주시 " + c.addr;
+  if (navigator.share) {
+    navigator.share({title: "경주 카페 뽑기", text: text}).catch(function(){});
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function(){ toast("카페 정보가 복사됐어요!"); },
+      function(){ toast("복사가 안 됐어요"); });
+  } else {
+    toast("공유가 안 되는 기기예요");
+  }
+}
+
+document.getElementById("draw").addEventListener("click", function(){
+  if (rolling) return;
+  var list = pool();
+  if (!list.length) return;
+  var pick;
+  do { pick = list[Math.floor(Math.random() * list.length)]; }
+  while (list.length > 1 && pick === lastPick);
+  lastPick = pick;
+  refreshChips();
+
+  if (reduced || list.length === 1) { showCafe(pick); return; }
+  rolling = true;
+  var box = document.getElementById("result");
+  box.className = "result";
+  box.innerHTML = '<p class="cafe-name rolling" id="roll-name"></p>';
+  var nameEl = document.getElementById("roll-name");
+  var ticks = 0, total = 12;
+  var timer = setInterval(function(){
+    nameEl.textContent = list[Math.floor(Math.random() * list.length)].name;
+    ticks++;
+    if (ticks >= total) {
+      clearInterval(timer);
+      rolling = false;
+      showCafe(pick);
+    }
+  }, 70);
+});
+
+refreshChips();
+</script>
+</body>
+</html>
